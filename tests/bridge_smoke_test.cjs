@@ -61,15 +61,13 @@ async function runBridge({ search, browserLanguages = ["en-US"], route = null })
     }
   };
 
-  vm.runInNewContext(bridgeSource, sandbox, { filename: "bridge.js" });
-  for (let index = 0; index < 100; index += 1) {
-    const ready = !elements.get("#open-app").hidden
-      && (route === null || !elements.get("#open-web").hidden);
-    const failed = !/^[0-9a-f]{24}$/.test(identifier)
-      && Boolean(elements.get("#detail").textContent);
-    if (ready || failed) break;
-    await new Promise(resolve => setTimeout(resolve, 5));
-  }
+  // Await the whole synthetic run; a visible early fallback is not route completion.
+  const completionSource = bridgeSource.replace(
+    "  run().catch(error => {",
+    "  return run().catch(error => {"
+  );
+  assert.notEqual(completionSource, bridgeSource);
+  await vm.runInNewContext(completionSource, sandbox, { filename: "bridge.js" });
   return { document, elements };
 }
 
