@@ -327,6 +327,11 @@
     appLink.href = universalLink(identifier, fallback ? encodedSource : null);
     appLink.hidden = false;
     detail.textContent = copy.instruction;
+    // A verified post URL remains useful even if the optional route request stalls.
+    if (fallback) {
+      webLink.href = fallback;
+      webLink.hidden = false;
+    }
 
     let route = null;
     try {
