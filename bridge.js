@@ -350,9 +350,11 @@
     const versions = { ...(route?.versions || {}) };
     if (!versions.PT && versions["PT/BR"]) versions.PT = versions["PT/BR"];
     const selected = browserLanguageCode();
+    // Same order as the app and the web router: preferred language, then the original, then English
+    // (owner 2026-12-12: SCP-ZH-105 opened the SCP-INT English translation instead of the Chinese original).
     const destination = safeURL(selected && versions[selected])
-      || safeURL(versions.EN)
       || safeURL(route?.original?.url)
+      || safeURL(versions.EN)
       || fallback;
 
     renderLanguages(versions);

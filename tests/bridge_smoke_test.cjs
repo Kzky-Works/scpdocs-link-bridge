@@ -128,7 +128,7 @@ test("selects an available official article matching the browser language", asyn
   assert.equal(elements.get("#open-web").textContent, "公式Wikiで続きを読む");
 });
 
-test("uses English when the primary browser language is unsupported", async () => {
+test("uses the original when the primary browser language is unsupported", async () => {
   const id = "a3ecd8849da128f3d092c004";
   const source = encodedSource("https://scp-wiki.wikidot.com/scp-173");
   const { document, elements } = await runBridge({
@@ -144,12 +144,12 @@ test("uses English when the primary browser language is unsupported", async () =
     }
   });
 
-  assert.equal(elements.get("#open-web").href, "https://scp-wiki.wikidot.com/scp-173");
+  assert.equal(elements.get("#open-web").href, "https://scp-jp.wikidot.com/scp-173");
   assert.equal(document.documentElement.lang, "en");
   assert.equal(elements.get("#status").textContent, "Open this SCP article");
 });
 
-test("uses English when the primary language version is unavailable", async () => {
+test("uses the original before English when the primary language version is unavailable", async () => {
   const id = "a3ecd8849da128f3d092c004";
   const source = encodedSource("https://scp-wiki.wikidot.com/scp-173");
   const { elements } = await runBridge({
@@ -165,10 +165,26 @@ test("uses English when the primary language version is unavailable", async () =
     }
   });
 
+  assert.equal(elements.get("#open-web").href, "https://fondationscp.wikidot.com/scp-173");
+});
+
+test("uses English only when the original is unusable", async () => {
+  const id = "a3ecd8849da128f3d092c004";
+  const source = encodedSource("https://scp-wiki.wikidot.com/scp-173");
+  const { elements } = await runBridge({
+    search: `?id=${id}&source=${source}`,
+    browserLanguages: ["ja-JP"],
+    route: {
+      sourceURL: "https://scp-wiki.wikidot.com/scp-173",
+      original: { language: "FR", url: "javascript:alert(1)" },
+      versions: { EN: "https://scp-wiki.wikidot.com/scp-173" }
+    }
+  });
+
   assert.equal(elements.get("#open-web").href, "https://scp-wiki.wikidot.com/scp-173");
 });
 
-test("uses the original version only when English is unavailable", async () => {
+test("uses the original version when English is unavailable", async () => {
   const id = "a3ecd8849da128f3d092c004";
   const source = encodedSource("https://scp-wiki.wikidot.com/scp-173");
   const { elements } = await runBridge({
